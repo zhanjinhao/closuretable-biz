@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.addenda.biz.closuretable.mapper.ClosureTableMapper">
+  <resultMap type="cn.addenda.biz.closuretable.entity.ClosureTable" id="ClosureTableMap">
+    <id property="id" column="id" jdbcType="BIGINT"/>
+  </resultMap>
+
+  <sql id="allColumn">
+    `id`, `ancestor`, `descendant`, `distance`
+  </sql>
+
+  <sql id="setCondition">
+    <if test="ancestor != null">
+      `ancestor` = #{ancestor,jdbcType=BIGINT},
+    </if>
+    <if test="descendant != null">
+      `descendant` = #{descendant,jdbcType=BIGINT},
+    </if>
+    <if test="distance != null">
+      `distance` = #{distance,jdbcType=INTEGER},
+    </if>
+  </sql>
+
+  <sql id="queryCondition">
+    <if test="id != null">
+      and `id` = #{id,jdbcType=BIGINT}
+    </if>
+    <if test="ancestor != null">
+      and `ancestor` = #{ancestor,jdbcType=BIGINT}
+    </if>
+    <if test="descendant != null">
+      and `descendant` = #{descendant,jdbcType=BIGINT}
+    </if>
+    <if test="distance != null">
+      and `distance` = #{distance,jdbcType=INTEGER}
+    </if>
+  </sql>
+
+  <insert id="insert" keyProperty="id" useGeneratedKeys="true">
+    insert into t_closure_table
+    <trim prefix="set" suffixOverrides=",">
+      `id` = #{id,jdbcType=BIGINT},
+      <include refid="setCondition"/>
+    </trim>
+  </insert>
+
+  <update id="updateById">
+    update t_closure_table
+    <trim prefix="set" suffixOverrides=",">
+      <include refid="setCondition"/>
+    </trim>
+    where `id` = #{id,jdbcType=BIGINT}
+  </update>
+
+  <delete id="deleteById">
+    delete from t_closure_table
+    where `id` = #{id,jdbcType=BIGINT}
+  </delete>
+
+  <delete id="deleteByEntity">
+    delete from t_closure_table
+    <trim prefix="where" prefixOverrides="and">
+      <include refid="queryCondition"/>
+    </trim>
+  </delete>
+
+  <select id="queryByEntity" resultMap="ClosureTableMap">
+    select
+    <include refid="allColumn"/>
+    from t_closure_table
+    <trim prefix="where" prefixOverrides="and">
+      <include refid="queryCondition"/>
+    </trim>
+  </select>
+
+  <select id="queryById" resultMap="ClosureTableMap">
+    select
+    <include refid="allColumn"/>
+    from t_closure_table
+    <trim prefix="where" prefixOverrides="and">
+      `id` = #{id,jdbcType=BIGINT}
+    </trim>
+  </select>
+
+  <select id="queryByIdList" resultMap="ClosureTableMap">
+    select
+    <include refid="allColumn"/>
+    from t_closure_table
+    <trim prefix="where" prefixOverrides="and">
+      `id` in
+      <foreach collection="idList" open="(" close=")" item="id" separator=",">
+        #{id,jdbcType=BIGINT}
+      </foreach>
+    </trim>
+  </select>
+
+  <select id="countByEntity" resultType="java.lang.Long">
+    select count(*) from t_closure_table
+    <trim prefix="where" prefixOverrides="and">
+      <include refid="queryCondition"/>
+    </trim>
+  </select>
+
+  <select id="queryByDescendantList" resultMap="ClosureTableMap">
+    select
+    <include refid="allColumn"/>
+    from t_closure_table
+    <trim prefix="where" prefixOverrides="and">
+      `descendant` in
+      <foreach collection="descendantList" open="(" close=")" item="descendant" separator=",">
+        #{descendant,jdbcType=BIGINT}
+      </foreach>
+    </trim>
+  </select>
+
+  <delete id="deleteNodeAndSubtree">
+    with tt as (select t.descendant
+                from t_closure_table t
+                where t.ancestor = #{id,jdbcType=BIGINT})
+    delete
+    from t_closure_table
+    where descendant in (select tt.descendant from tt)
+  </delete>
+
+  <delete id="detachSubTree">
+    with tt1 as (select descendant
+                 from t_closure_table
+                 where ancestor = #{id,jdbcType=BIGINT}),
+         tt2 as (select ancestor
+                 from t_closure_table
+                 where descendant = #{id,jdbcType=BIGINT}
+                   and ancestor != descendant)
+    delete
+    from t_closure_table
+    where descendant in (select tt1.descendant from tt1)
+      and ancestor in
+          (select tt2.ancestor from tt2)
+  </delete>
+
+  <delete id="mountSubTree">
+    insert into t_closure_table(ancestor, descendant, distance, creator, creator_name, create_time, modifier,
+                                modifier_name, modify_time)
+    with t1 as (select ancestor, distance
+                from t_closure_table
+                where descendant = #{mounted,jdbcType=BIGINT}),
+         t2 as (select descendant, distance
+                from t_closure_table
+                where ancestor = #{moved,jdbcType=BIGINT})
+    select t1.ancestor,
+           t2.descendant,
+           t1.distance + t2.distance + 1,
+           #{userId,jdbcType=VARCHAR},
+           #{userId,jdbcType=VARCHAR},
+           now(3),
+           #{userId,jdbcType=VARCHAR},
+           #{userId,jdbcType=VARCHAR},
+           now(3)
+    from t1
+           cross join t2
+  </delete>
+
+  <select id="queryByDescendant" resultMap="ClosureTableMap">
+    select
+    <include refid="allColumn"/>
+    from t_closure_table
+    <trim prefix="where" prefixOverrides="and">
+      descendant = #{descendant,jdbcType=BIGINT}
+    </trim>
+  </select>
+
+  <select id="queryByAncestor" resultMap="ClosureTableMap">
+    select
+    <include refid="allColumn"/>
+    from t_closure_table
+    <trim prefix="where" prefixOverrides="and">
+      ancestor = #{ancestor,jdbcType=BIGINT}
+    </trim>
+  </select>
+
+  <insert id="rebuildTable">
+    insert into t_closure_table(ancestor, descendant, distance, creator, creator_name, create_time, modifier,
+                                modifier_name, modify_time)
+    with recursive cte as (select id as ancestor, id as descendant, 0 as distance
+                           from t_department
+                            <if test="idList != null and idList.size() > 0">
+                              where id in
+                              <foreach item="id" collection="idList" open="(" close=")" separator=",">
+                                #{id,jdbcType=BIGINT}
+                              </foreach>
+                            </if>
+                           union all
+                           select cte.ancestor, t_department.id, cte.distance + 1
+                           from cte
+                                  join t_department on cte.descendant = t_department.parent_id)
+    select ancestor,
+           descendant,
+           distance,
+           #{userId,jdbcType=VARCHAR},
+           #{userId,jdbcType=VARCHAR},
+           now(3),
+           #{userId,jdbcType=VARCHAR},
+           #{userId,jdbcType=VARCHAR},
+           now(3)
+    from cte
+  </insert>
+
+  <delete id="deleteByIdList">
+    delete from t_closure_table
+    where id in
+    <foreach item="id" collection="idList" open="(" close=")" separator=",">
+      #{id,jdbcType=BIGINT}
+    </foreach>
+  </delete>
+
+</mapper>
