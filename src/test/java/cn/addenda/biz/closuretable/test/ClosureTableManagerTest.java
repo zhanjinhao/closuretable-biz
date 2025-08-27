@@ -24,127 +24,127 @@ class ClosureTableManagerTest {
   @Test
   void testBasicFlow() {
     SimpleBaseModel.runWithUser("zhangsan", () -> {
-      closureTableManager.insertLeaf(SimpleClosureTableEntity.of(1, 1));
+      closureTableManager.insertLeaf(SimpleClosureTableEntity.of(1000, 1000));
     });
 
 
-    //    1
-    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1L), queryAncestorIdList(1));
+    //    1000
+    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1000L), queryAncestorIdList(1000));
 
 
     SimpleBaseModel.runWithUser("zhangsan", () -> {
-      closureTableManager.insertLeaf(SimpleClosureTableEntity.of(2, 1));
+      closureTableManager.insertLeaf(SimpleClosureTableEntity.of(2000, 1000));
     });
 
 
-    //    1
+    //    1000
     //    |
-    //    2
-    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1L, 2L), queryAncestorIdList(2));
+    //    2000
+    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1000L, 2000L), queryAncestorIdList(2000));
 
 
     SimpleBaseModel.runWithUser("zhangsan", () -> {
-      closureTableManager.insertLeaf(SimpleClosureTableEntity.of(3, 2));
+      closureTableManager.insertLeaf(SimpleClosureTableEntity.of(3000, 2000));
     });
 
 
-    //    1
+    //    1000
     //    |
-    //    2
+    //    2000
     //    |
-    //    3
-    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1L, 2L, 3L), queryAncestorIdList(3));
+    //    3000
+    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1000L, 2000L, 3000L), queryAncestorIdList(3000));
 
 
     SimpleBaseModel.runWithUser("zhangsan", () -> {
-      closureTableManager.insertLeaf(SimpleClosureTableEntity.of(4, 1));
+      closureTableManager.insertLeaf(SimpleClosureTableEntity.of(4000, 1000));
     });
 
 
-    //    1
-    //    | \
-    //    2  4
+    //    1000
+    //    |   \
+    //    2000  4000
     //    |
-    //    3
-    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1L, 2L, 3L), queryAncestorIdList(3));
-    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1L, 4L), queryAncestorIdList(4));
+    //    3000
+    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1000L, 2000L, 3000L), queryAncestorIdList(3000));
+    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1000L, 4000L), queryAncestorIdList(4000));
 
 
     SimpleBaseModel.runWithUser("zhangsan", () -> {
-      closureTableManager.insertLeaf(SimpleClosureTableEntity.of(6, 2));
+      closureTableManager.insertLeaf(SimpleClosureTableEntity.of(6000, 2000));
     });
 
 
-    //    1
-    //    | \
-    //    2  4
-    //    | \
-    //    3  6
-    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1L, 2L, 3L), queryAncestorIdList(3));
-    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1L, 2L, 6L), queryAncestorIdList(6));
-    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1L, 4L), queryAncestorIdList(4));
+    //    1000
+    //    |   \
+    //    2000  4000
+    //    |   \
+    //    3000  6000
+    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1000L, 2000L, 3000L), queryAncestorIdList(3000));
+    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1000L, 2000L, 6000L), queryAncestorIdList(6000));
+    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1000L, 4000L), queryAncestorIdList(4000));
 
     SimpleBaseModel.runWithUser("zhangsan", () -> {
-      closureTableManager.replaceParentOfLeafWithNew(SimpleClosureTableEntity.of(3, 5));
+      closureTableManager.replaceParentOfLeafWithNew(SimpleClosureTableEntity.of(3000, 5000));
     });
 
 
-    //    1
-    //    | \
-    //    2  4
-    //    | \
-    //    5  6
+    //    1000
+    //    |   \
+    //    2000  4000
+    //    |   \
+    //    5000  6000
     //    |
-    //    3
-    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1L, 2L, 5L, 3L), queryAncestorIdList(3));
-    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1L, 2L, 6L), queryAncestorIdList(6));
-    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1L, 4L), queryAncestorIdList(4));
+    //    3000
+    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1000L, 2000L, 5000L, 3000L), queryAncestorIdList(3000));
+    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1000L, 2000L, 6000L), queryAncestorIdList(6000));
+    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1000L, 4000L), queryAncestorIdList(4000));
 
 
     SimpleBaseModel.runWithUser("zhangsan", () -> {
-      closureTableManager.moveSubTree(2L, 4L);
+      closureTableManager.moveSubTree(2000L, 4000L);
     });
 
 
-    //    1
+    //    1000
     //     \
-    //      4
+    //      4000
     //      |
-    //      2
-    //      | \
-    //      5  6
+    //      2000
+    //      |   \
+    //      5000  6000
     //      |
-    //      3
-    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1L, 4L, 2L, 5L, 3L), queryAncestorIdList(3));
-    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1L, 4L, 2L, 6L), queryAncestorIdList(6));
+    //      3000
+    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1000L, 4000L, 2000L, 5000L, 3000L), queryAncestorIdList(3000));
+    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1000L, 4000L, 2000L, 6000L), queryAncestorIdList(6000));
 
 
     SimpleBaseModel.runWithUser("zhangsan", () -> {
-      closureTableManager.moveSubTree(2L, 1L);
+      closureTableManager.moveSubTree(2000L, 1000L);
     });
 
 
-    //    1
+    //    1000
     //    | \
-    //    2  4
-    //    | \
-    //    5  6
+    //    2000  4000
+    //    |   \
+    //    5000  6000
     //    |
-    //    3
-    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1L, 2L, 5L, 3L), queryAncestorIdList(3));
-    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1L, 2L, 6L), queryAncestorIdList(6));
-    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1L, 4L), queryAncestorIdList(4));
+    //    3000
+    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1000L, 2000L, 5000L, 3000L), queryAncestorIdList(3000));
+    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1000L, 2000L, 6000L), queryAncestorIdList(6000));
+    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1000L, 4000L), queryAncestorIdList(4000));
 
 
     SimpleBaseModel.runWithUser("zhangsan", () -> {
-      closureTableManager.deleteNodeAndSubtree(2L);
+      closureTableManager.deleteNodeAndSubtree(2000L);
     });
 
 
-    //    1
+    //    1000
     //     \
-    //      4
-    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1L, 4L), queryAncestorIdList(4));
+    //      4000
+    Assertions.assertIterableEquals(ArrayUtils.asArrayList(1000L, 4000L), queryAncestorIdList(4000));
   }
 
 
