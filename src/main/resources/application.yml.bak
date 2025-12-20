@@ -14,7 +14,7 @@ spring:
       fail-on-unknown-properties: false
 
   datasource:
-    url:
+    url: jdbc:mysql://{{}}/biz-flight-schedule?useSSL=false&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8&characterSetResults=UTF-8&preserveInstants=true&connectionTimeZone=GMT%2B8&forceConnectionTimeZoneToSession=true&rewriteBatchedStatements=true&nullCatalogMeansCurrent=true
     username:
     password:
     driver-class-name: com.mysql.cj.jdbc.Driver
